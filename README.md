@@ -6,7 +6,6 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python)](https://python.org)
 [![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-CC2936?style=flat)](https://sqlalchemy.org)
 [![Redis](https://img.shields.io/badge/Redis-Cache--Aside-DC382D?style=flat&logo=redis)](https://redis.io)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
 ---
 
@@ -390,9 +389,10 @@ DATABASE_URL         = "sqlite:///playlist_service.db"
 
 ---
 
-## 📄 License
+## Author
 
-This project is open-source and available under the [MIT License](LICENSE).
+This project is open-source. 
+[Shivansh Thakur](https://linkedin.com/in/thakur-shivansh).
 
 ---
 
