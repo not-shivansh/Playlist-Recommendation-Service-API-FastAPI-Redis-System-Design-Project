@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Playlist & Recommendation Service — a mini Spotify backend with playlist management, song recommendations, caching, and rate limiting.">
+  <title>🎵 Playlist & Recommendation Service</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-gradient"></div>
+
+  <!-- ===== Header ===== -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">🎵</div>
+        <div class="logo-text"><span>Playlist</span> & Recommendations</div>
+      </div>
+      <div class="header-info">
+        <div class="rate-limit-badge" id="rateLimitBadge">
+          <div class="dot"></div>
+          <span id="rateLimitText">100 / 100 requests</span>
+        </div>
+        <div class="user-select">
+          <label for="userId">User:</label>
+          <select id="userId">
+            <option value="user-1">User 1</option>
+            <option value="user-2">User 2</option>
+            <option value="user-3">User 3</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Navigation Tabs ===== -->
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="playlists">
+      <span class="tab-icon">📋</span> Playlists
+    </button>
+    <button class="nav-tab" data-tab="songs">
+      <span class="tab-icon">🎶</span> Song Catalog
+    </button>
+    <button class="nav-tab" data-tab="recommendations">
+      <span class="tab-icon">🤖</span> Recommendations
+    </button>
+  </nav>
+
+  <!-- ===== Main Content ===== -->
+  <main class="app-container main-content">
+
+    <!-- ===== Playlists Tab ===== -->
+    <section class="tab-panel active" id="panel-playlists">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Your Playlists</h1>
+          <p class="section-subtitle">Create and manage your music collections</p>
+        </div>
+      </div>
+
+      <!-- Create Playlist Form -->
+      <div class="create-form-card">
+        <h3>✨ Create New Playlist</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="playlistName">Playlist Name</label>
+            <input type="text" class="form-input" id="playlistName" placeholder="My Awesome Mix...">
+          </div>
+          <button class="btn btn-primary" id="createPlaylistBtn" onclick="createPlaylist()">
+            ➕ Create
+          </button>
+        </div>
+      </div>
+
+      <!-- Playlists Grid -->
+      <div class="playlist-grid" id="playlistGrid">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading playlists...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Songs Tab ===== -->
+    <section class="tab-panel" id="panel-songs">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Song Catalog</h2>
+          <p class="section-subtitle">Browse 50 songs across 5 genres</p>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="songSearch" placeholder="Search songs or artists..." oninput="filterSongs()">
+      </div>
+
+      <!-- Genre Filters -->
+      <div class="genre-filters" id="genreFilters">
+        <button class="genre-pill active" data-genre="All" onclick="filterByGenre('All', this)">All</button>
+        <button class="genre-pill" data-genre="Pop" onclick="filterByGenre('Pop', this)">Pop</button>
+        <button class="genre-pill" data-genre="Rock" onclick="filterByGenre('Rock', this)">Rock</button>
+        <button class="genre-pill" data-genre="Hip-Hop" onclick="filterByGenre('Hip-Hop', this)">Hip-Hop</button>
+        <button class="genre-pill" data-genre="Electronic" onclick="filterByGenre('Electronic', this)">Electronic</button>
+        <button class="genre-pill" data-genre="R&B" onclick="filterByGenre('R&B', this)">R&B</button>
+      </div>
+
+      <!-- Songs Table -->
+      <div class="songs-table-wrapper">
+        <table class="songs-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Genre</th>
+              <th>Popularity</th>
+            </tr>
+          </thead>
+          <tbody id="songsTableBody">
+            <tr>
+              <td colspan="5">
+                <div class="loading-state"><div class="spinner"></div><p>Loading songs...</p></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Recommendations Tab ===== -->
+    <section class="tab-panel" id="panel-recommendations">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Recommendations</h2>
+          <p class="section-subtitle">Discover new music with AI-powered strategies</p>
+        </div>
+      </div>
+
+      <!-- Strategy Selection -->
+      <div class="strategy-cards" id="strategyCards">
+        <div class="strategy-card active" data-strategy="popularity" onclick="selectStrategy('popularity', this)">
+          <div class="strategy-icon">🔥</div>
+          <div class="strategy-name">Popularity</div>
+          <div class="strategy-desc">Top trending songs globally</div>
+        </div>
+        <div class="strategy-card" data-strategy="content_based" onclick="selectStrategy('content_based', this)">
+          <div class="strategy-icon">🎯</div>
+          <div class="strategy-name">Content-Based</div>
+          <div class="strategy-desc">Based on your playlist genres & artists</div>
+        </div>
+        <div class="strategy-card" data-strategy="collaborative" onclick="selectStrategy('collaborative', this)">
+          <div class="strategy-icon">👥</div>
+          <div class="strategy-name">Collaborative</div>
+          <div class="strategy-desc">Based on similar users' playlists</div>
+        </div>
+      </div>
+
+      <!-- Get Recommendations Button -->
+      <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 24px;">
+        <div class="form-group" style="margin-bottom: 0; width: 120px;">
+          <label class="form-label" for="recCount">Songs</label>
+          <select class="form-select" id="recCount">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="getRecommendations()" style="margin-top: 18px;">
+          🎲 Get Recommendations
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div class="rec-results" id="recResults">
+        <div class="empty-state">
+          <div class="empty-icon">🎧</div>
+          <p>Select a strategy and click "Get Recommendations" to discover new music!</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Add Song Modal ===== -->
+  <div class="modal-overlay" id="addSongModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">🎵 Add Songs to <span id="modalPlaylistName"></span></h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="search-bar" style="margin-bottom: 16px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="modalSongSearch" placeholder="Search songs..." oninput="filterModalSongs()">
+      </div>
+      <div class="modal-song-list" id="modalSongList"></div>
+    </div>
+  </div>
+
+  <!-- ===== Toast Container ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
